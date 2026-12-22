@@ -1,14 +1,26 @@
 <?php
 // ============================================================================
-// 1. KONEKSI DATABASE & SESI / AUTENTIKASI
+// 1. KONEKSI DATABASE (TiDB Cloud SSL) & SESI / AUTENTIKASI
 // ============================================================================
-$host = "localhost";
-$user = "root";       // Default XAMPP/Laragon
-$pass = "";           // Default kosong
-$db   = "kopdes";     // Nama database dari kopdes.sql
+$host = getenv('DB_HOST');
+$port = (int) (getenv('DB_PORT') ?: 4000);
+$user = getenv('DB_USER');
+$pass = getenv('DB_PASSWORD');
+$db   = getenv('DB_NAME');
 
-$conn = mysqli_connect($host, $user, $pass, $db);
-if (!$conn) {
+mysqli_report(MYSQLI_REPORT_OFF);
+$conn = mysqli_init();
+
+$ca_path = '/etc/ssl/certs/ca-certificates.crt';
+if (file_exists($ca_path)) {
+    mysqli_ssl_set($conn, NULL, NULL, $ca_path, NULL, NULL);
+    $flags = MYSQLI_CLIENT_SSL;
+} else {
+    mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
+    $flags = MYSQLI_CLIENT_SSL | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
+}
+
+if (!mysqli_real_connect($conn, $host, $user, $pass, $db, $port, NULL, $flags)) {
     die("Koneksi ke database gagal: " . mysqli_connect_error());
 }
 
@@ -1460,3 +1472,4 @@ $titles = [
 <?php endif; ?>
 </body>
 </html>
+```[cite: 11]
