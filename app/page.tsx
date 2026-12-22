@@ -28,7 +28,7 @@ export default function Home() {
     rw: 'RW 01',
     rt: 'RT 01',
     no_hp: '',
-    tanggal_daftar: new Date().toISOString().split('T')[0],
+   tanggal_daftar: '',
     status_anggota: 'aktif',
   });
 
@@ -47,9 +47,13 @@ export default function Home() {
     }
   };
 
-  useEffect(() => {
-    fetchAnggota();
-  }, []);
+ useEffect(() => {
+  setForm((prev) => ({
+    ...prev,
+    tanggal_daftar: new Date().toISOString().split('T')[0],
+  }));
+  fetchAnggota();
+}, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
