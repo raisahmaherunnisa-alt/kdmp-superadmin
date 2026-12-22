@@ -1,18 +1,24 @@
 <?php
-echo "PHP BERJALAN - ";
-var_dump(getenv('DB_HOST'), getenv('DB_NAME'));
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
+
+echo "PHP BERJALAN<br>";
+
 $host = getenv('DB_HOST');
 $port = (int) (getenv('DB_PORT') ?: 4000);
 $user = getenv('DB_USER');
 $pass = getenv('DB_PASSWORD');
 $db   = getenv('DB_NAME');
 
+var_dump($host, $port, $user, $db);
+echo "<br>";
+
+// Matikan exception otomatis agar error koneksi bisa terbaca jelas
+mysqli_report(MYSQLI_REPORT_OFF);
+
 $conn = mysqli_init();
 
-// Gunakan path sertifikat CA bawaan Linux di Vercel
 $ca_path = '/etc/ssl/certs/ca-certificates.crt';
 if (file_exists($ca_path)) {
     mysqli_ssl_set($conn, NULL, NULL, $ca_path, NULL, NULL);
@@ -23,5 +29,7 @@ if (file_exists($ca_path)) {
 }
 
 if (!mysqli_real_connect($conn, $host, $user, $pass, $db, $port, NULL, $flags)) {
-    die("Koneksi database gagal: " . mysqli_connect_error());
+    die("GAGAL KONEK DB: (" . mysqli_connect_errno() . ") " . mysqli_connect_error());
 }
+
+echo "KONEKSI TIDB BERHASIL!<br>";
